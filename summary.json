@@ -1,32 +1,32 @@
 {
   "totalStudents": 226,
-  "timestamp": "2026-02-06T04:17:37.192Z",
+  "timestamp": "2026-02-08T12:15:25.678Z",
   "platforms": {
     "leetcode": {
-      "totalProblems": 55644,
-      "avgProblems": 246.21238938053096,
+      "totalProblems": 56017,
+      "avgProblems": 247.86283185840708,
       "topSolver": {
         "name": "MOHAMMED FAIZ Y",
-        "problems": 732
+        "problems": 736
       }
     },
     "github": {
-      "totalRepos": 1595,
-      "totalMergedPRs": 54,
-      "avgRepos": 7.057522123893805,
-      "avgMergedPRs": 0.23893805309734514
+      "totalRepos": 1624,
+      "totalMergedPRs": 34,
+      "avgRepos": 7.185840707964601,
+      "avgMergedPRs": 0.1504424778761062
     },
     "codeforces": {
-      "totalProblems": 4705,
-      "avgProblems": 20.81858407079646
+      "totalProblems": 4778,
+      "avgProblems": 21.141592920353983
     },
     "atcoder": {
-      "totalProblems": 5123,
-      "avgProblems": 22.668141592920353
+      "totalProblems": 5475,
+      "avgProblems": 24.22566371681416
     }
   },
   "performance": {
-    "avgProcessingTime": 675.8185840707964,
+    "avgProcessingTime": 2258.4823008849557,
     "errors": 0
   }
 }
