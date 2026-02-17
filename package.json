@@ -4,19 +4,37 @@
   "description": "Automated web scraping system for 10k+ students with concurrency, retry mechanisms, and caching",
   "main": "scraper.js",
   "scripts": {
-    "start": "node scraper.js",
-    "test": "node test-skillrack.js",
-    "clean-cache": "node -e \"require('fs').unlinkSync('./cache.json')\""
+    "build": "tsc",
+    "start": "npm run build && node dist/scraper.js",
+    "morning": "npm run build && node dist/scraper.js --range=1-10000",
+    "evening": "npm run build && node dist/scraper.js --range=10001-20000",
+    "dev": "ts-node src/scraper.ts",
+    "dev:morning": "ts-node src/scraper.ts --range=1-10000",
+    "dev:evening": "ts-node src/scraper.ts --range=10001-20000",
+    "clean-cache": "node -e \"require('fs').unlinkSync('./data/cache.json')\""
   },
-  "keywords": ["web-scraping", "leetcode", "github", "codeforces", "atcoder", "automation"],
+  "keywords": [
+    "web-scraping",
+    "leetcode",
+    "github",
+    "codeforces",
+    "atcoder",
+    "automation"
+  ],
   "author": "",
   "license": "MIT",
   "dependencies": {
     "axios": "^1.6.0",
-    "fs-extra": "^11.2.0",
-    "cheerio": "^1.0.0-rc.12"
+    "cheerio": "^1.0.0-rc.12",
+    "fs-extra": "^11.2.0"
   },
   "engines": {
     "node": ">=14.0.0"
+  },
+  "devDependencies": {
+    "@types/fs-extra": "^11.0.4",
+    "@types/node": "^25.2.3",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.9.3"
   }
 }

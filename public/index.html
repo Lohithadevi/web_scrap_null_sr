@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Coding Stats Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .stats-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-card h3 {
+            font-size: 2em;
+            margin-bottom: 5px;
+        }
+
+        .stat-card p {
+            opacity: 0.9;
+        }
+
+        .controls {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 12px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 25px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .filter-btn {
+            padding: 12px 25px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .filter-btn:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+        }
+
+        .students-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+        }
+
+        .student-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+        }
+
+        .student-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .student-header {
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 15px;
+            margin-bottom: 15px;
+        }
+
+        .student-name {
+            font-size: 1.3em;
+            color: #333;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .student-id {
+            color: #999;
+            font-size: 0.9em;
+        }
+
+        .platform-stats {
+            display: grid;
+            gap: 10px;
+        }
+
+        .platform {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .platform-name {
+            font-weight: 600;
+            color: #555;
+        }
+
+        .platform-count {
+            font-weight: bold;
+            color: #667eea;
+            font-size: 1.1em;
+        }
+
+        .total-cp {
+            margin-top: 15px;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 50px;
+            color: white;
+            font-size: 1.5em;
+        }
+
+        .github-link {
+            color: #667eea;
+            text-decoration: none;
+            font-size: 0.9em;
+        }
+
+        .github-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 Student Coding Statistics Dashboard</h1>
+            <div class="stats-summary" id="summary">
+                <div class="stat-card">
+                    <h3 id="totalStudents">0</h3>
+                    <p>Total Students</p>
+                </div>
+                <div class="stat-card">
+                    <h3 id="avgLeetCode">0</h3>
+                    <p>Avg LeetCode</p>
+                </div>
+                <div class="stat-card">
+                    <h3 id="avgTotal">0</h3>
+                    <p>Avg Total CP</p>
+                </div>
+                <div class="stat-card">
+                    <h3 id="topSolver">-</h3>
+                    <p>Top Solver</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="🔍 Search by name or ID...">
+            </div>
+            <button class="filter-btn" onclick="sortBy('totalCP')">Sort by Total</button>
+            <button class="filter-btn" onclick="sortBy('leetcode')">Sort by LeetCode</button>
+            <button class="filter-btn" onclick="sortBy('name')">Sort by Name</button>
+        </div>
+
+        <div class="loading" id="loading">Loading student data...</div>
+        <div class="students-grid" id="studentsGrid"></div>
+    </div>
+
+    <script>
+        let allStudents = [];
+        let filteredStudents = [];
+
+        // Load data
+        async function loadData() {
+            try {
+                const response = await fetch('../data/results.json');
+                allStudents = await response.json();
+                filteredStudents = [...allStudents];
+                
+                updateSummary();
+                displayStudents(filteredStudents);
+                document.getElementById('loading').style.display = 'none';
+            } catch (error) {
+                document.getElementById('loading').innerHTML = '❌ Error loading data. Make sure results.json exists!';
+            }
+        }
+
+        // Update summary statistics
+        function updateSummary() {
+            const total = allStudents.length;
+            const avgLeetCode = Math.round(allStudents.reduce((sum, s) => sum + s.data.leetcode.total, 0) / total);
+            const avgTotal = Math.round(allStudents.reduce((sum, s) => sum + s.data.totalCP, 0) / total);
+            const topStudent = allStudents.reduce((max, s) => s.data.totalCP > max.data.totalCP ? s : max, allStudents[0]);
+
+            document.getElementById('totalStudents').textContent = total;
+            document.getElementById('avgLeetCode').textContent = avgLeetCode;
+            document.getElementById('avgTotal').textContent = avgTotal;
+            document.getElementById('topSolver').textContent = topStudent.name.split(' ')[0];
+        }
+
+        // Display students
+        function displayStudents(students) {
+            const grid = document.getElementById('studentsGrid');
+            grid.innerHTML = students.map(student => `
+                <div class="student-card">
+                    <div class="student-header">
+                        <div class="student-name">${student.name}</div>
+                        <div class="student-id">ID: ${student.id}</div>
+                        ${student.handles.github ? `<a href="https://github.com/${student.handles.github}" target="_blank" class="github-link">🔗 GitHub Profile</a>` : ''}
+                    </div>
+                    <div class="platform-stats">
+                        <div class="platform">
+                            <span class="platform-name">💻 LeetCode</span>
+                            <span class="platform-count">${student.data.leetcode.total} (E:${student.data.leetcode.easy} M:${student.data.leetcode.medium} H:${student.data.leetcode.hard})</span>
+                        </div>
+                        <div class="platform">
+                            <span class="platform-name">🔀 GitHub PRs</span>
+                            <span class="platform-count">${student.data.github.mergedPRs}</span>
+                        </div>
+                        <div class="platform">
+                            <span class="platform-name">🏆 Codeforces</span>
+                            <span class="platform-count">${student.data.codeforces.solved}</span>
+                        </div>
+                        <div class="platform">
+                            <span class="platform-name">🎯 AtCoder</span>
+                            <span class="platform-count">${student.data.atcoder.solved}</span>
+                        </div>
+                        <div class="platform">
+                            <span class="platform-name">📚 SkillRack</span>
+                            <span class="platform-count">${student.data.skillrack.solved}</span>
+                        </div>
+                        <div class="platform">
+                            <span class="platform-name">👨‍💻 CodeChef</span>
+                            <span class="platform-count">${student.data.codechef.solved}</span>
+                        </div>
+                    </div>
+                    <div class="total-cp">
+                        Total CP: ${student.data.totalCP}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Search functionality
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            const query = e.target.value.toLowerCase();
+            filteredStudents = allStudents.filter(s => 
+                s.name.toLowerCase().includes(query) || 
+                s.id.toString().includes(query)
+            );
+            displayStudents(filteredStudents);
+        });
+
+        // Sort functionality
+        function sortBy(criteria) {
+            if (criteria === 'totalCP') {
+                filteredStudents.sort((a, b) => b.data.totalCP - a.data.totalCP);
+            } else if (criteria === 'leetcode') {
+                filteredStudents.sort((a, b) => b.data.leetcode.total - a.data.leetcode.total);
+            } else if (criteria === 'name') {
+                filteredStudents.sort((a, b) => a.name.localeCompare(b.name));
+            }
+            displayStudents(filteredStudents);
+        }
+
+        // Load data on page load
+        loadData();
+    </script>
+</body>
+</html>

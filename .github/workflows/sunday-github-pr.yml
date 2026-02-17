@@ -1,0 +1,60 @@
+name: Sunday GitHub PR Scraper
+
+on:
+  schedule:
+    - cron: '0 1 * * 0'  # 1 AM UTC Sunday
+  workflow_dispatch:
+
+jobs:
+  github-pr-scrape:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - uses: actions/checkout@v3
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+      
+      - name: Install dependencies
+        run: npm install
+      
+      - name: Build TypeScript
+        run: npm run build
+      
+      - name: Clear GitHub PR cache
+        run: node -e "const fs=require('fs');const c=JSON.parse(fs.readFileSync('data/cache.json'));Object.keys(c).filter(k=>k.startsWith('github_pr_')).forEach(k=>delete c[k]);fs.writeFileSync('data/cache.json',JSON.stringify(c,null,2));"
+      
+      - name: Run GitHub PR scraper (1-10K) - 2.5 hours
+        env:
+          GITHUB_TOKEN: ${{ secrets.GH_TOKEN_1 }}
+          GITHUB_TOKEN_2: ${{ secrets.GH_TOKEN_2 }}
+          GITHUB_TOKEN_3: ${{ secrets.GH_TOKEN_3 }}
+        run: npm run morning
+      
+      - name: Commit results (Part 1)
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+          git add data/results.json data/cache.json
+          git commit -m "Sunday GitHub PR update: 1-10K users [skip ci]" || echo "No changes"
+          git push
+      
+      - name: 2-hour break to avoid IP conflicts
+        run: sleep 7200
+      
+      - name: Run GitHub PR scraper (10K-20K) - 2.5 hours
+        env:
+          GITHUB_TOKEN: ${{ secrets.GH_TOKEN_1 }}
+          GITHUB_TOKEN_2: ${{ secrets.GH_TOKEN_2 }}
+          GITHUB_TOKEN_3: ${{ secrets.GH_TOKEN_3 }}
+        run: npm run evening
+      
+      - name: Commit results (Part 2)
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+          git add data/results.json data/cache.json
+          git commit -m "Sunday GitHub PR update: Complete 20K users [skip ci]" || echo "No changes"
+          git push
